@@ -161,6 +161,10 @@ process BOWTIE2_ALIGN {
         reads_args = "-1 ${reads[0]} -2 ${reads[1]}"
     }
 
+    // setup read group information to populate @RG field
+    // TODO: make the PL field configurable? (other fields too?)
+    def rg_fields=  "--rg-id ${meta.id} --rg SM:${meta.id} --rg PL:ILLUMINA --rg LB:LB1 --rg PU:PU1"
+
     """
     bowtie2 \\
         -x $index_base \\
@@ -169,6 +173,7 @@ process BOWTIE2_ALIGN {
         --threads $task.cpus \\
         $unaligned \\
         $bowtie2_options \\
+        $rg_fields \\
         2> >(tee ${prefix}.bowtie2.log >&2) \\
     | samtools sort \\
         $args2 \\

@@ -94,7 +94,7 @@ workflow REMAPPING_WORKFLOW {
   if (params.remove_duplicates) {
     REMOVE_DUPLICATES(ch_bam_fasta)
     ch_bam_fasta = REMOVE_DUPLICATES.out.bam_fasta
-    ch_bam       = ch_bam_fasta.map { meta, bam, fasta -> [meta, bam] }
+    ch_bam       = REMOVE_DUPLICATES.out.bam
   }
 
   // split up bams by mapped-to refseq if necessary
