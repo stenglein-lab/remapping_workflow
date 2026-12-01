@@ -3,6 +3,7 @@ include { MARSHAL_FASTQ               } from '../../subworkflows/stenglein-lab/m
 include { BOWTIE2_BUILD               } from '../../subworkflows/stenglein-lab/bowtie2_build_align'
 include { BOWTIE2_ALIGN               } from '../../subworkflows/stenglein-lab/bowtie2_build_align'
 include { SPLIT_BAM_BY_REFSEQ         } from '../../subworkflows/stenglein-lab/split_bam_by_refseq'
+include { REMOVE_DUPLICATES           } from '../../modules/stenglein-lab/remove_duplicates'
 include { MAPPING_STATS               } from '../../subworkflows/stenglein-lab/mapping_stats'
 include { STRAND_SPECIFIC_COVERAGE    } from '../../subworkflows/stenglein-lab/strand_specific_coverage'
 include { EXTRACT_INSERT_SIZES        } from '../../modules/stenglein-lab/extract_insert_sizes'
@@ -85,13 +86,24 @@ workflow REMAPPING_WORKFLOW {
   def bowtie2_options = Channel.value(params.bowtie2_options)
   BOWTIE2_ALIGN (full_mapping_ch, save_unaligned, bowtie2_options)
 
+  // main initial mapping output
+  ch_bam       = BOWTIE2_ALIGN.out.bam
+  ch_bam_fasta = BOWTIE2_ALIGN.out.bam_fasta
+
+  // optionally remove duplicates using picard mark duplicates command
+  if (params.remove_duplicates) {
+    REMOVE_DUPLICATES(ch_bam_fasta)
+    ch_bam_fasta = REMOVE_DUPLICATES.out.bam_fasta
+    ch_bam       = ch_bam_fasta.map { meta, bam, fasta -> [meta, bam] }
+  }
+
   // split up bams by mapped-to refseq if necessary
   ch_split_bam       = Channel.empty()
   ch_split_bam_fasta = Channel.empty()
   if (params.tabulate_insert_sizes || params.generate_consensus_sequences || params.quantify_mismatches){
 
     // split up bam files into per-ref-seq bam files
-    SPLIT_BAM_BY_REFSEQ(BOWTIE2_ALIGN.out.bam_fasta)
+    SPLIT_BAM_BY_REFSEQ(ch_bam_fasta)
 
     // assign output channels
     ch_split_bam               = SPLIT_BAM_BY_REFSEQ.out.per_refseq_bam
@@ -113,6 +125,7 @@ workflow REMAPPING_WORKFLOW {
 
     ch_insert_sizes = ch_insert_sizes.mix(EXTRACT_INSERT_SIZES.out.insert_sizes)
   }
+
 
   // optionally quantify mismatches to reference sequences in mapped reads 
   ch_mismatches         = Channel.empty() 
@@ -154,19 +167,19 @@ workflow REMAPPING_WORKFLOW {
   // run optional workflow to quantify strand bias
   ch_strand_bias = Channel.empty()
   if (params.quantify_strand_bias) {
-    QUANTIFY_STRAND_BIAS (BOWTIE2_ALIGN.out.bam, params.R1_antisense_orientation)
+    QUANTIFY_STRAND_BIAS (ch_bam, params.R1_antisense_orientation)
     ch_strand_bias = ch_strand_bias.mix(QUANTIFY_STRAND_BIAS.out.strand_bias)
   }
 
   // tabulate mapping stats: samtools stats, coverage, and optionally per-base depth
   def per_base_coverage = params.per_base_coverage
-  MAPPING_STATS(BOWTIE2_ALIGN.out.bam_fasta, per_base_coverage)
+  MAPPING_STATS(ch_bam_fasta, per_base_coverage)
 
   // optionally tabulate strand-specific coverage depth, using bamtocov  
   ch_strand_specific_coverage = Channel.empty()
   if (params.strand_specific_coverage) {
                         
-     STRAND_SPECIFIC_COVERAGE(BOWTIE2_ALIGN.out.bam, params.min_coverage_mapping_quality)
+     STRAND_SPECIFIC_COVERAGE(ch_bam, params.min_coverage_mapping_quality)
      ch_strand_specific_coverage = ch_strand_specific_coverage.mix(STRAND_SPECIFIC_COVERAGE.out.strand_specific_coverage)
   }
 
@@ -202,7 +215,7 @@ workflow REMAPPING_WORKFLOW {
 
  emit:
 
-  bam              = BOWTIE2_ALIGN.out.bam
+  bam              = ch_bam
   bowtie2_log      = BOWTIE2_ALIGN.out.log
   coverage         = ch_coverage
   coverage_plots   = ch_coverage_plots 

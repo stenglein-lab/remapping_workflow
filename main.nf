@@ -26,7 +26,7 @@ workflow {
     
 }
 
-// specifye where main output files will go
+// specify where main output files will go
 output {
     bam {
         path 'mapping/bam'

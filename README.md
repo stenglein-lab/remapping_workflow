@@ -156,6 +156,9 @@ Some of the main configurable parameters include:
 - outputDir: the path of an [output directory](https://docs.seqera.io/nextflow/workflow#publishing-files) that will be created and populated with results.  (Nextflow command line option `-output-dir` also works).
 - mapping_sample_sheet: the path to a [mapping samplesheet](#Mapping-samplesheet)
 
+#### Remove duplicates
+- remove_duplicates: a boolean to turn on or off functionality to remove duplicate mapped reads. This uses the Picard [MarkDuplicates tool](https://gatk.broadinstitute.org/hc/en-us/articles/13832748517275-MarkDuplicates-Picard) to do this. [default: off, do not remove].
+
 #### Strand Bias
 - quantify_strand_bias: a boolean to turn on or off strand bias quantification [default: true].  Turn off if you don't have strand-specific data.
 - R1_antisense_orientation: a boolean indicating that read 1s are in the antisense orientation relative to the original RNA molecule for stand-specific RNA libraries [default: true]
