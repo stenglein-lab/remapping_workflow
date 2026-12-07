@@ -151,33 +151,36 @@ nextflow run stenglein-lab/remapping_worfklow ... --outdir some_other_results_di
 Some of the main configurable parameters include:
 
 #### Directories and paths
-- fastq_dir: the path to a directory containing fastq 
-- fastq_pattern: a pattern to match [fastq input](#Input-fastq)
-- outputDir: the path of an [output directory](https://docs.seqera.io/nextflow/workflow#publishing-files) that will be created and populated with results.  (Nextflow command line option `-output-dir` also works).
-- mapping_sample_sheet: the path to a [mapping samplesheet](#Mapping-samplesheet)
+- `fastq_dir`: the path to a directory containing fastq 
+- `fastq_pattern`: a pattern to match [fastq input](#Input-fastq)
+- `outputDir`: the path of an [output directory](https://docs.seqera.io/nextflow/workflow#publishing-files) that will be created and populated with results.  (Nextflow command line option `-output-dir` also works).
+- `mapping_sample_sheet`: the path to a [mapping samplesheet](#Mapping-samplesheet)
 
 #### Remove duplicates
-- remove_duplicates: a boolean to turn on or off functionality to remove duplicate mapped reads. This uses the Picard [MarkDuplicates tool](https://gatk.broadinstitute.org/hc/en-us/articles/13832748517275-MarkDuplicates-Picard) to do this. [default: off, do not remove].
+- `remove_duplicates`: a boolean to turn on or off functionality to remove duplicate mapped reads. This uses the Picard [MarkDuplicates tool](https://gatk.broadinstitute.org/hc/en-us/articles/13832748517275-MarkDuplicates-Picard) to do this. [default: off, do not remove].
 
 #### Strand Bias
-- quantify_strand_bias: a boolean to turn on or off strand bias quantification [default: true].  Turn off if you don't have strand-specific data.
-- R1_antisense_orientation: a boolean indicating that read 1s are in the antisense orientation relative to the original RNA molecule for stand-specific RNA libraries [default: true]
+- `quantify_strand_bias`: a boolean to turn on or off strand bias quantification [default: true].  Turn off if you don't have strand-specific data.
+- `R1_antisense_orientation`: a boolean indicating that read 1s are in the antisense orientation relative to the original RNA molecule for stand-specific RNA libraries [default: true]
 
 #### Per-base coverage
-- skip_per_base_coverage: a boolean that can be turned on to turn off per-base coverage output [default: false].  
+- `skip_per_base_coverage`: a boolean that can be turned on to turn off per-base coverage output [default: false].  
 
 #### Insert sizes
-- tabulate_insert_sizes: a boolean to turn on tabulation of insert sizes [default: true].  Calculating insert sizes requires paired-end data.  Turn off if you are analyzing single-end data. 
+- `tabulate_insert_sizes`: a boolean to turn on tabulation of insert sizes [default: true].  Calculating insert sizes requires paired-end data.  Turn off if you are analyzing single-end data. 
+
+#### Low frequency variants
+- `call_low_frequency_variants`: a boolean to turn on quantification of variants, including low frequency (sub-consensus) variants [default: off]. If doing this, related parameters include `--min_depth_for_variant_call`: the minimum depth of coverage needed to call any variants (default: 40), and `min_allele_freq`: the minimum allele frequency for calling a variant (default: 0.03 = 3%).
 
 #### Consensus generation 
 
 Optional consensus sequence generation with [ViralConsensus](https://pubmed.ncbi.nlm.nih.gov/37171896/)
 
-- generate_consensus_sequences: a boolean to turn on generation of new consensus sequences from mapped reads [default: off]
-- mapped_read_cutoff: The maximum number of mapped reads to a reference sequence in order to attempt consensus calling [default: 1]
-- illumina_min_qual: The minimum basecall Q score for a base to contribute to consensus calling [default: 30] 
-- illumina_min_depth: The minimum coverage depth at a position to be non-N in consensus sequence [default: 4]
-- illumina_min_freq: The minimum frequency to call a consensus base at a position. E.g. 0.5: 50% consensus: plurality base, must be >50% [default: 0.5]
+- `generate_consensus_sequences`: a boolean to turn on generation of new consensus sequences from mapped reads [default: off]
+- `mapped_read_cutoff`: The maximum number of mapped reads to a reference sequence in order to attempt consensus calling [default: 1]
+- `illumina_min_qual`: The minimum basecall Q score for a base to contribute to consensus calling [default: 30] 
+- `illumina_min_depth`: The minimum coverage depth at a position to be non-N in consensus sequence [default: 4]
+- `illumina_min_freq`: The minimum frequency to call a consensus base at a position. E.g. 0.5: 50% consensus: plurality base, must be >50% [default: 0.5]
 
 
 See [nextflow.config](nextflow.config) for more information.

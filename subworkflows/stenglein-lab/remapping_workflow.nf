@@ -8,6 +8,7 @@ include { MAPPING_STATS               } from '../../subworkflows/stenglein-lab/m
 include { STRAND_SPECIFIC_COVERAGE    } from '../../subworkflows/stenglein-lab/strand_specific_coverage'
 include { EXTRACT_INSERT_SIZES        } from '../../modules/stenglein-lab/extract_insert_sizes'
 include { QUANTIFY_MISMATCHES         } from '../../modules/stenglein-lab/quantify_mismatches'
+include { CALL_LOW_FREQUENCY_VARIANTS } from '../../subworkflows/stenglein-lab/call_low_frequency_variants'
 include { DAMAGE_PROFILER             } from '../../modules/stenglein-lab/damage_profiler'
 include { QUANTIFY_STRAND_BIAS        } from '../../subworkflows/stenglein-lab/quantify_strand_bias'
 include { PROCESS_WORKFLOW_OUTPUT     } from '../../subworkflows/stenglein-lab/process_workflow_output'
@@ -126,6 +127,15 @@ workflow REMAPPING_WORKFLOW {
     ch_insert_sizes = ch_insert_sizes.mix(EXTRACT_INSERT_SIZES.out.insert_sizes)
   }
 
+  // optionally call low-frequency (sub-consensus) variants
+  ch_low_freq_var = Channel.empty() 
+  if (params.call_low_frequency_variants) {
+
+    CALL_LOW_FREQUENCY_VARIANTS(ch_split_bam_fasta_fai_bai)
+
+    ch_low_freq_var = ch_low_freq_var.mix(CALL_LOW_FREQUENCY_VARIANTS.out.vcf)
+  }
+
 
   // optionally quantify mismatches to reference sequences in mapped reads 
   ch_mismatches         = Channel.empty() 
@@ -215,20 +225,21 @@ workflow REMAPPING_WORKFLOW {
 
  emit:
 
-  bam              = ch_bam
-  bowtie2_log      = BOWTIE2_ALIGN.out.log
-  coverage         = ch_coverage
-  coverage_plots   = ch_coverage_plots 
-  stats            = ch_stats
-  depth            = ch_depth
+  bam                = ch_bam
+  bowtie2_log        = BOWTIE2_ALIGN.out.log
+  coverage           = ch_coverage
+  coverage_plots     = ch_coverage_plots 
+  stats              = ch_stats
+  depth              = ch_depth
   strand_specific_coverage  = ch_strand_specific_coverage
-  insert_sizes     = ch_insert_sizes
-  mismatches       = ch_mismatches 
+  insert_sizes       = ch_insert_sizes
+  low_freq_var       = ch_low_freq_var
+  mismatches         = ch_mismatches 
   mismatches_per_ref = ch_mismatches_per_ref
   mismatches_by_pos  = ch_mismatches_by_pos  
   mismatches_total   = ch_mismatches_total 
-  strand_bias      = ch_strand_bias
-  consensus        = ch_consensus_seqs
-  samples          = mapping_ch
+  strand_bias        = ch_strand_bias
+  consensus          = ch_consensus_seqs
+  samples            = mapping_ch
 }
 

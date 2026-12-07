@@ -20,6 +20,7 @@ workflow {
      mismatches_bp  = REMAPPING_WORKFLOW.out.mismatches_by_pos 
      mismatches_tot = REMAPPING_WORKFLOW.out.mismatches_total
      insert_sizes   = REMAPPING_WORKFLOW.out.insert_sizes
+     low_freq_var   = REMAPPING_WORKFLOW.out.low_freq_var
      samples        = REMAPPING_WORKFLOW.out.samples
      stats          = REMAPPING_WORKFLOW.out.stats
      strand_bias    = REMAPPING_WORKFLOW.out.strand_bias
@@ -58,6 +59,10 @@ output {
     }
     insert_sizes {
         path 'mapping/insert_sizes'
+        mode 'link'
+    }
+    low_freq_var {
+        path 'mapping/low_frequency_variants'
         mode 'link'
     }
     mismatches {
